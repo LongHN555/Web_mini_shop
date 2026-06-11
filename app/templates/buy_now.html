@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-5">
+    <h3 class="fw-bold text-dark mb-4"><i class="fa-solid fa-file-invoice-dollar me-2 text-primary"></i>XÁC NHẬN ĐẶT HÀNG NHANH</h3>
+    
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm p-4 bg-white rounded-3">
+                <h5 class="fw-bold text-secondary mb-3">Sản phẩm đã chọn</h5>
+                <div class="d-flex align-items-center gap-3">
+                    <img src="{{ url_for('static', filename=san_pham.HinhAnh if san_pham.HinhAnh else 'images/default.jpg') }}" 
+                         alt="{{ san_pham.TenSP }}" class="img-fluid rounded border p-1" style="width: 90px; height: 90px; object-fit: contain;">
+                    <div>
+                        <h6 class="fw-bold text-dark mb-1">{{ san_pham.TenSP }}</h6>
+                        <p class="text-muted small mb-1">Số lượng: 1</p>
+                        <p class="text-danger fw-bold mb-0 fs-5">{{ "{:,.0f}".format(san_pham.Gia) }} VND</p>
+                    </div>
+                </div>
+                <hr class="text-muted my-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold text-dark">Tổng tiền thanh toán:</span>
+                    <span class="fw-bold text-danger fs-4">{{ "{:,.0f}".format(san_pham.Gia) }}đ</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm p-4 bg-white rounded-3">
+                <h5 class="fw-bold text-secondary mb-3">Thông tin giao hàng & Thanh toán</h5>
+                
+                <form action="/checkout/{{ san_pham.MaSP }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small text-muted">Họ và tên người nhận</label>
+                        <input type="text" class="form-control rounded-3" name="TenNguoiNhan" value="{{ current_user.TenND }}" required placeholder="Nhập tên người nhận...">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small text-muted">Số điện thoại liên hệ</label>
+                        <input type="tel" class="form-control rounded-3" name="SDTNguoiNhan" required placeholder="Nhập số điện thoại nhận hàng...">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small text-muted">Địa chỉ nhận hàng chi tiết</label>
+                        <textarea class="form-control rounded-3" name="DiaChi" rows="3" required placeholder="Ghi rõ số nhà, tên đường, xã/phường, quận/huyện..."></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold small text-muted d-block">Phương thức thanh toán</label>
+                        <div class="form-check form-check-inline border p-2 px-3 rounded-3 me-3" style="cursor: pointer;">
+                            <input class="form-check-input" type="radio" name="ThanhToan" id="paymentCod" value="COD" checked>
+                            <label class="form-check-label fw-medium text-dark" style="cursor: pointer;" for="paymentCod">
+                                <i class="fa-solid fa-truck text-secondary me-1"></i> Trả tiền mặt (COD)
+                            </label>
+                        </div>
+                        <div class="form-check form-check-inline border p-2 px-3 rounded-3" style="cursor: pointer;">
+                            <input class="form-check-input" type="radio" name="ThanhToan" id="paymentMomo" value="MOMO">
+                            <label class="form-check-label fw-medium text-dark" style="cursor: pointer;" for="paymentMomo">
+                                <img src="{{ url_for('static', filename='images/momo.png') }}" alt="MoMo" style="width: 20px; height: 20px; object-fit: contain;" class="me-1"> Ví điện tử MoMo
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill fw-bold fs-6 shadow-sm">
+                        <i class="fa-solid fa-check-to-slot me-2"></i> XÁC NHẬN ĐẶT HÀNG NGAY
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

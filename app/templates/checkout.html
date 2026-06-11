@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <h4>Thông tin giao hàng</h4>
+        <form method="POST">
+            <div class="mb-3">
+                <label>Họ và tên người nhận</label>
+                <input type="text" name="ten" class="form-control" required value="Nguyễn Văn A">
+            </div>
+            <div class="mb-3">
+                <label>Số điện thoại</label>
+                <input type="text" name="sdt" class="form-control" required value="0987654321">
+            </div>
+            <div class="mb-3">
+                <label>Địa chỉ nhận hàng</label>
+                <input type="text" name="diachi" class="form-control" required value="Hà Nội">
+            </div>
+            <div class="mb-3">
+                <label class="form-label d-block">Phương thức thanh toán</label>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="pttt" value="COD" checked>
+                    <label class="form-check-label">Thanh toán khi nhận (COD)</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="pttt" value="MOMO">
+                    <label class="form-check-label text-magenta fw-bold">Thanh toán qua Ví MoMo</label>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success w-100">XÁC NHẬN ĐẶT HÀNG</button>
+        </form>
+    </div>
+    <div class="col-md-6">
+        <h4>Sản phẩm đang chọn</h4>
+        <div class="card p-3">
+            <h5>{{ san_pham.TenSP }}</h5>
+            <p class="text-danger fw-bold">Tổng tiền: {{ "{:,.0f}".format(san_pham.Gia) }} VND</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

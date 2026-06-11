@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-5">
+    <h3 class="fw-bold text-dark mb-4"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>Lịch sử đặt hàng</h3>
+    
+    {% if not ds_don_hang %}
+    <div class="alert alert-light text-center border p-4 rounded-3">
+        <p class="text-muted mb-0">Bạn chưa thực hiện đơn đặt hàng nào.</p>
+    </div>
+    {% else %}
+    <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Mã đơn</th>
+                        <th>Ngày đặt</th>
+                        <th>Người nhận</th>
+                        <th>Tổng tiền</th>
+                        <th>Thanh toán</th>
+                        <th>Trạng thái</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dh in ds_don_hang %}
+                    <tr>
+                        <td class="ps-3 fw-bold text-primary">#{{ dh.MaDH }}</td>
+                        <td class="text-muted small">{{ dh.NgayDat.strftime('%d/%m/%Y %H:%M') if dh.NgayDat else 'Vừa xong' }}</td>
+                        <td>
+                            <div class="fw-semibold text-dark">{{ dh.TenNguoiNhan }}</div>
+                            <small class="text-muted">{{ dh.SDTNguoiNhan }}</small>
+                        </td>
+                        <td class="text-danger fw-bold">{{ "{:,.0f}".format(dh.TongTien) }}đ</td>
+                        <td><span class="badge bg-secondary">{{ dh.ThanhToan }}</span></td>
+                        <td>
+                            {% if dh.TrangThai == 'Chờ xử lý' %}
+                                <span class="badge bg-warning text-dark px-2.5 py-1.5 rounded-pill"><i class="fa-regular fa-clock me-1"></i>Chờ xử lý</span>
+                            {% elif dh.TrangThai == 'Đang giao' %}
+                                <span class="badge bg-info text-white px-2.5 py-1.5 rounded-pill"><i class="fa-solid fa-truck me-1"></i>Đang giao</span>
+                            {% elif dh.TrangThai == 'Đã giao' %}
+                                <span class="badge bg-success text-white px-2.5 py-1.5 rounded-pill"><i class="fa-solid fa-check me-1"></i>Đã giao</span>
+                            {% else %}
+                                <span class="badge bg-danger text-white px-2.5 py-1.5 rounded-pill"><i class="fa-solid fa-xmark me-1"></i>Đã hủy</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-center">
+                            {% if dh.ThanhToan == 'MOMO' and dh.TrangThai == 'Chờ xử lý' %}
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a href="/order/repay/{{ dh.MaDH }}" class="btn btn-sm btn-primary fw-bold px-2 py-1 rounded-3" style="font-size: 13px;">
+                                        <i class="fa-solid fa-credit-card me-1"></i> Thanh toán tiếp
+                                    </a>
+
+                                    <form action="/order/cancel/{{ dh.MaDH }}" method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này không?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger fw-bold px-2 py-1 rounded-3" style="font-size: 13px;">
+                                            <i class="fa-solid fa-trash-can me-1"></i> Hủy đơn
+                                        </button>
+                                    </form>
+                                </div>
+                            {% elif dh.TrangThai == 'Đã hủy' %}
+                                <span class="text-muted small italic"><i class="fa-solid fa-ban me-1"></i> Đơn đã hủy</span>
+                            {% else %}
+                                <span class="text-muted small"><i class="fa-solid fa-lock text-secondary me-1"></i> Không thể sửa</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

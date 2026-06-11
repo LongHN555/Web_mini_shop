@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-dark"><i class="fa-solid fa-gear me-2"></i>Hệ thống Quản lý Sản phẩm</h2>
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addModal">
+        <i class="fa-solid fa-plus me-2"></i>Thêm sản phẩm mới
+    </button>
+</div>
+
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-body p-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th class="ps-3">ID</th>
+                    <th>Hình ảnh</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Danh mục</th>
+                    <th>Giá bán</th>
+                    <th>Kho</th>
+                    <th class="text-center">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sp in san_phams %}
+                <tr>
+                    <td class="ps-3 fw-bold">#{{ sp.MaSP }}</td>
+                    <td>
+                        <img src="{{ url_for('static', filename=sp.HinhAnh if sp.HinhAnh else 'images/default.jpg') }}" width="50" height="50" style="object-fit: contain;" class="border rounded bg-light">
+                    </td>
+                    <td class="fw-semibold text-secondary">{{ sp.TenSP }}</td>
+                    <td><span class="badge bg-secondary">{{ sp.MaDM }}</span></td>
+                    <td class="text-danger fw-bold">{{ "{:,.0f}".format(sp.Gia) }}đ</td>
+                    <td>{{ sp.SoLuong }}</td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-primary me-2" data-bs-toggle="modal" data-bs-target="#editModal{{ sp.MaSP }}">
+                            <i class="fa-solid fa-pen-to-square"></i> Sửa
+                        </button>
+                        <a href="/admin/product/delete/{{ sp.MaSP }}" class="btn btn-sm btn-danger" onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')">
+                            <i class="fa-solid fa-trash"></i> Xóa
+                        </a>
+                    </td>
+                </tr>
+
+                <div class="modal fade" id="editModal{{ sp.MaSP }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form action="/admin/product/edit/{{ sp.MaSP }}" method="POST">
+                                <div class="modal-header">
+                                    <h5 class="modal-title fw-bold">Cập nhật thông tin #{{ sp.MaSP }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="mb-3"><label class="form-label">Tên sản phẩm</label><input type="text" name="ten" class="form-control" value="{{ sp.TenSP }}" required></div>
+                                    <div class="mb-3"><label class="form-label">Giá bán (VND)</label><input type="number" name="gia" class="form-control" value="{{ sp.Gia | int }}" required></div>
+                                    <div class="mb-3"><label class="form-label">Số lượng kho</label><input type="number" name="soluong" class="form-control" value="{{ sp.SoLuong }}" required></div>
+                                    <div class="mb-3"><label class="form-label">Danh mục</label>
+                                        <select name="madm" class="form-select">
+                                            {% for dm in danh_mucs %}
+                                            <option value="{{ dm.MaDM }}" {% if dm.MaDM == sp.MaDM %}selected{% endif %}>{{ dm.TenDM }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="mb-3"><label class="form-label">Tên file ảnh</label><input type="text" name="hinhanh" class="form-control" value="{{ sp.HinhAnh }}"></div>
+                                    <div class="mb-3"><label class="form-label">Mô tả chi tiết</label><textarea name="mota" class="form-control" rows="3">{{ sp.MoTa }}</textarea></div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                                    <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="addModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="/admin/product/add" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Thêm sản phẩm mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label">Tên sản phẩm</label><input type="text" name="ten" class="form-control" placeholder="Ví dụ: iPhone 15 Pro" required></div>
+                    <div class="mb-3"><label class="form-label">Giá bán (VND)</label><input type="number" name="gia" class="form-control" placeholder="Ví dụ: 25000000" required></div>
+                    <div class="mb-3"><label class="form-label">Số lượng kho</label><input type="number" name="soluong" class="form-control" value="10" required></div>
+                    <div class="mb-3"><label class="form-label">Danh mục</label>
+                        <select name="madm" class="form-select">
+                            {% for dm in danh_mucs %}
+                            <option value="{{ dm.MaDM }}">{{ dm.TenDM }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Đường dẫn ảnh mẫu</label><input type="text" name="hinhanh" class="form-control" value="images/iphone15.jpg"></div>
+                    <div class="mb-3"><label class="form-label">Mô tả chi tiết</label><textarea name="mota" class="form-control" rows="3" placeholder="Nhập mô tả sản phẩm..."></textarea></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success">Thêm mới</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block content %}
+
+    <div class="d-flex align-items-center gap-3 my-4">
+        <div class="fs-4 me-2 text-dark"><i class="fa-solid fa-bag-shopping"></i></div>
+
+        <a href="/" class="category-btn text-decoration-none {% if not selected_category %}active{% endif %}">Tất cả</a>
+
+        {% for dm in danh_mucs %}
+        <a href="/?category={{ dm.MaDM }}"
+           class="category-btn text-decoration-none {% if selected_category == dm.MaDM %}active{% endif %}">
+            {{ dm.TenDM }}
+        </a>
+        {% endfor %}
+    </div>
+
+    <div class="text-center my-5 py-3">
+        <h3 class="fw-bold text-secondary" style="letter-spacing: 0.5px;">Danh sách sản phẩm nổi bật</h3>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for sp in san_phams %}
+        <div class="col">
+            <div class="card h-100 product-card p-3">
+
+                <div class="bg-light rounded-3 d-flex align-items-center justify-content-center mb-3" style="height: 220px; border: 1px dashed #ddd;">
+                    {% if sp.HinhAnh %}
+                        <a href="/product/{{ sp.MaSP }}">
+                            <img src="{{ url_for('static', filename=sp.HinhAnh if sp.HinhAnh else 'images/default.jpg') }}" class="card-img-top p-3" style="height: 220px; object-fit: contain;" alt="{{ sp.TenSP }}">
+                        </a>
+                    {% else %}
+                        <div class="text-center text-muted">
+                            <i class="fa-regular fa-image fs-1 d-block mb-2" style="color: #ccc;"></i>
+                            <span style="font-size: 13px;">Chưa có hình ảnh</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="card-body p-1 d-flex flex-column justify-content-between">
+                    <div>
+                        <h6 class="card-title fw-bold text-dark mb-1 fs-5">
+                            <a href="/product/{{ sp.MaSP }}" class="text-decoration-none text-dark hover-primary">{{ sp.TenSP }}</a>
+                        </h6>
+                        <p class="text-muted small mb-2" style="min-height: 40px;">{{ sp.MoTa if sp.MoTa else 'Không có mô tả sản phẩm.' }}</p>
+                    </div>
+
+                    <div>
+                        <p class="text-danger fw-bold fs-5 mb-3">{{ "{:,.0f}".format(sp.Gia) }} VND</p>
+
+                        <div class="d-flex gap-2">
+                            <a href="/cart/add/{{ sp.MaSP }}" class="btn btn-outline-primary px-3" style="width: 30%;">
+                                <i class="fa-solid fa-cart-plus"></i>
+                            </a>
+                            <a href="/checkout/{{ sp.MaSP }}" class="btn btn-buy btn-primary text-white fw-bold" style="width: 70%;">
+                                Mua ngay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if not san_phams %}
+    <div class="alert alert-light text-center border py-5 my-4 rounded-3 shadow-sm">
+        <i class="fa-solid fa-magnifying-glass text-muted mb-2 fs-3 d-block"></i>
+        <span class="text-secondary fw-semibold">Không tìm thấy sản phẩm nào đúng với yêu cầu của bạn!</span>
+    </div>
+    {% endif %}
+
+{% endblock %}

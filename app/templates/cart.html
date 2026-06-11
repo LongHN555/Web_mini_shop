@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-5">
+    <h2 class="fw-bold text-dark mb-4"><i class="fa-solid fa-cart-shopping me-2 text-primary"></i>Giỏ hàng của bạn</h2>
+
+    {% if not cart_products %}
+    <div class="card text-center p-5 border-0 shadow-sm rounded-3">
+        <div class="card-body">
+            <i class="fa-solid fa-basket-shopping text-muted mb-3" style="font-size: 60px;"></i>
+            <h4 class="text-secondary fw-semibold">Giỏ hàng của bạn đang trống trơn!</h4>
+            <p class="text-muted mb-4">Hãy quay lại trang chủ để lựa chọn những sản phẩm công nghệ mới nhất nhé.</p>
+            <a href="/" class="btn btn-primary rounded-pill px-4 fw-bold">Tiếp tục mua sắm</a>
+        </div>
+    </div>
+    {% else %}
+    
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">Sản phẩm</th>
+                            <th>Giá</th>
+                            <th style="width: 130px;">Số lượng</th>
+                            <th>Tổng tiền</th>
+                            <th class="text-center">Xóa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart_products %}
+                        <tr>
+                            <td class="ps-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="{{ url_for('static', filename=item.product.HinhAnh if item.product.HinhAnh else 'images/default.jpg') }}" width="60" height="60" style="object-fit: contain;" class="border rounded bg-light p-1">
+                                    <div>
+                                        <h6 class="fw-bold text-dark mb-0">{{ item.product.TenSP }}</h6>
+                                        <small class="text-muted">Mã: #{{ item.product.MaSP }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="fw-semibold text-secondary">{{ "{:,.0f}".format(item.product.Gia) }}đ</td>
+                            <td>
+                                <form action="/cart/update/{{ item.product.MaSP }}" method="POST" class="d-flex align-items-center">
+                                    <input type="number" name="quantity" class="form-control form-control-sm text-center fw-bold" value="{{ item.quantity }}" min="1" onchange="this.form.submit()">
+                                </form>
+                            </td>
+                            <td class="text-danger fw-bold">{{ "{:,.0f}".format(item.subtotal) }}đ</td>
+                            <td class="text-center">
+                                <a href="/cart/delete/{{ item.product.MaSP }}" class="btn btn-sm btn-link text-danger">
+                                    <i class="fa-solid fa-trash-can fs-5"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 rounded-3 p-4 bg-light">
+                <h5 class="fw-bold text-dark mb-3">Thông tin đặt hàng</h5>
+                <hr>
+
+                <form action="/cart/checkout" method="POST">
+                    <div class="mb-2">
+                        <label class="small fw-semibold text-secondary">Tên người nhận</label>
+                        <input type="text" name="ten_nhan" class="form-control form-control-sm" placeholder="Nhập tên..." required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="small fw-semibold text-secondary">Số điện thoại</label>
+                        <input type="text" name="sdt_nhan" class="form-control form-control-sm" placeholder="Nhập SĐt..." required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-semibold text-secondary">Địa chỉ nhận hàng</label>
+                        <textarea name="diachi_nhan" class="form-control form-control-sm" rows="2" placeholder="Số nhà, tên đường, xã/phường..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-semibold text-secondary">Phương thức thanh toán</label>
+                        <select name="pttt" class="form-select form-select-sm fw-semibold">
+                            <option value="COD">Thanh toán khi nhận hàng (COD)</option>
+                            <option value="MOMO">Thanh toán qua Ví MoMo</option>
+                        </select>
+                    </div>
+
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="fw-bold text-dark fs-6">Tổng thanh toán:</span>
+                        <span class="text-danger fw-bold fs-4">{{ "{:,.0f}".format(total_price) }}đ</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 rounded-pill fw-bold text-uppercase shadow-sm">
+                        Xác nhận đặt hàng
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

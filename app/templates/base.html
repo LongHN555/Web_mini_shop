@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NL PHONE STORE</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; }
+        .navbar { background-color: #ffffff; border-bottom: 1px solid #e5e7eb; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .search-box { background-color: #c4c4c4; border: none; border-radius: 20px; padding: 8px 20px; width: 450px !important; }
+        .search-box::placeholder { color: #555; }
+        .product-card { border: 1px solid #eaeaea; border-radius: 12px; transition: all 0.3s ease; background: #fff; overflow: hidden; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.08); }
+        .btn-buy { background-color: #0d6efd; border-radius: 8px; font-weight: 600; padding: 10px; transition: 0.2s; }
+        .btn-buy:hover { background-color: #0b5ed7; }
+
+        .category-btn {
+            background-color: #f8f9fa;
+            color: #333;
+            border: 1px solid #ddd;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+        .category-btn:hover {
+            background-color: #e9ecef;
+            color: #000;
+        }
+        .category-btn.active {
+            background-color: #212529;
+            color: #fff;
+            border-color: #212529;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg sticky-top py-3">
+        <div class="container d-flex justify-content-between align-items-center">
+
+            <a class="navbar-brand d-flex align-items-center fw-bold text-dark fs-4" href="/">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="me-2" style="width: 45px; height: 45px; object-fit: contain;">
+                <span class="d-none d-sm-inline" style="font-size: 16px; letter-spacing: 1px;">LONG'S STORE</span>
+            </a>
+
+            <form class="d-flex position-relative" action="/" method="GET" style="width: 300px;">
+                <input class="form-control rounded-pill pe-5" type="search" name="search"
+                       placeholder="Tìm kiếm sản phẩm ...."
+                       value="{{ search_value if search_value else '' }}" aria-label="Search">
+                <button type="submit" class="position-absolute bg-transparent border-0 text-muted" style="right: 15px; top: 8px;">
+                    <i class="fa fa-search"></i>
+                </button>
+            </form>
+
+            <div class="d-flex align-items-center gap-4">
+
+                <a href="/order-history" class="text-secondary small fw-semibold text-decoration-none d-none d-md-inline">
+                    <i class="fa-solid fa-clock-rotate-left me-1"></i>Lịch sử mua
+                </a>
+
+                <a href="/cart" class="text-dark position-relative fs-4">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-circle bg-danger" style="font-size: 10px;">
+                        {{ session.get('cart', {}) | length }}
+                    </span>
+                </a>
+
+                {% if current_user.is_authenticated %}
+                <div class="dropdown">
+                    <div class="d-flex align-items-center gap-2" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
+                        <img src="{{ url_for('static', filename='images/avartar.png') }}" class="rounded-circle border" width="40" height="40" alt="User" style="object-fit: cover;">
+                        <span class="fw-semibold text-secondary d-none d-sm-inline">{{ current_user.TenND }}</span>
+                        <i class="fa-solid fa-chevron-down text-muted" style="font-size: 12px;"></i>
+                    </div>
+
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" aria-labelledby="userMenu">
+                        <li><h6 class="dropdown-header">Quyền: {{ current_user.VaiTro | upper }}</h6></li>
+                        <li><a class="dropdown-item py-2" href="/"><i class="fa-solid fa-house me-2 text-muted"></i>Trang chủ</a></li>
+                        <li><a class="dropdown-item py-2" href="/order-history"><i class="fa-solid fa-list-ul me-2 text-muted"></i>Đơn mua của tôi</a></li>
+
+                        {% if current_user.VaiTro == 'admin' %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><h6 class="dropdown-header text-danger">Quản trị viên</h6></li>
+                        <li><a class="dropdown-item py-2 fw-semibold text-primary" href="/admin/products"><i class="fa-solid fa-box me-2"></i>Quản lý sản phẩm</a></li>
+                        <li><a class="dropdown-item py-2 fw-semibold text-danger" href="/admin/orders"><i class="fa-solid fa-user-shield me-2"></i>Quản lý đơn hàng</a></li>
+                        {% endif %}
+
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item py-2 fw-semibold text-dark" href="{{ url_for('main.change_password') }}">
+                                <i class="fa-solid fa-key me-2 text-muted"></i>Đổi mật khẩu
+                            </a>
+                        </li>
+                        <li><a class="dropdown-item py-2 text-danger" href="/logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Đăng xuất</a></li>
+                    </ul>
+                </div>
+                {% else %}
+                <a href="/login" class="btn btn-outline-dark btn-sm rounded-pill px-3 fw-bold">Đăng nhập</a>
+                {% endif %}
+            </div>
+
+        </div>
+    </nav>
+
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-sm rounded-3 fw-medium" role="alert">
+                        <i class="fa-solid {% if category == 'success' %}fa-circle-check text-success{% else %}fa-circle-exclamation text-danger{% endif %} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="container my-4">
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="text-center text-muted py-4 mt-5 border-top bg-white">
+        <p class="mb-0">© 2026 NL'S Store. Môi trường phát triển thử nghiệm MoMo Sandbox.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

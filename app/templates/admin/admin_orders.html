@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-dark mb-0">
+            <i class="fa-solid fa-user-gear text-danger me-2"></i>Admin: Quản lý đơn hàng hệ thống
+        </h3>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('main.admin_users') }}" class="btn btn-sm btn-outline-danger rounded-pill fw-bold px-3">
+                <i class="fa-solid fa-users me-1"></i> Quản lý người dùng
+            </a>
+            <a href="/admin/products" class="btn btn-sm btn-outline-dark rounded-pill fw-bold px-3">
+                Quản lý sản phẩm
+            </a>
+        </div>
+    </div>
+
+    <div class="mb-4 bg-white p-3 rounded-3 shadow-sm border">
+        <div class="row g-3 align-items-center">
+
+            <div class="col-xl-8 d-flex flex-wrap gap-2 align-items-center">
+                <span class="fw-bold text-secondary me-2"><i class="fa-solid fa-filter me-1"></i> Bộ lọc đơn:</span>
+
+                <a href="{{ url_for('main.admin_orders', status='all', search_name=search_name) }}"
+                   class="btn btn-sm rounded-pill px-3 fw-semibold {% if current_status == 'all' %}btn-dark{% else %}btn-outline-dark{% endif %}">
+                    Tất cả đơn
+                </a>
+
+                <a href="{{ url_for('main.admin_orders', status='Chờ xử lý', search_name=search_name) }}"
+                   class="btn btn-sm rounded-pill px-3 fw-semibold {% if current_status == 'Chờ xử lý' %}btn-warning text-dark{% else %}btn-outline-warning text-dark{% endif %}">
+                    <i class="fa-regular fa-clock me-1"></i> Chờ xử lý
+                </a>
+
+                <a href="{{ url_for('main.admin_orders', status='Đang giao', search_name=search_name) }}"
+                   class="btn btn-sm rounded-pill px-3 fw-semibold {% if current_status == 'Đang giao' %}btn-info text-white{% else %}btn-outline-info{% endif %}">
+                    <i class="fa-solid fa-truck me-1"></i> Đang giao
+                </a>
+
+                <a href="{{ url_for('main.admin_orders', status='Đã giao', search_name=search_name) }}"
+                   class="btn btn-sm rounded-pill px-3 fw-semibold {% if current_status == 'Đã giao' %}btn-success text-white{% else %}btn-outline-success{% endif %}">
+                    <i class="fa-solid fa-check me-1"></i> Đã giao
+                </a>
+
+                <a href="{{ url_for('main.admin_orders', status='Đã hủy', search_name=search_name) }}"
+                   class="btn btn-sm rounded-pill px-3 fw-semibold {% if current_status == 'Đã hủy' %}btn-danger text-white{% else %}btn-outline-danger{% endif %}">
+                    <i class="fa-solid fa-xmark me-1"></i> Đã hủy
+                </a>
+            </div>
+
+            <div class="col-xl-4">
+                <form action="{{ url_for('main.admin_orders') }}" method="GET" class="d-flex gap-2">
+                    <input type="hidden" name="status" value="{{ current_status }}">
+
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" name="search_name" class="form-control form-control-sm border-start-0"
+                               placeholder="Tìm theo tên người nhận..." value="{{ search_name if search_name else '' }}">
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-dark px-3 fw-bold text-nowrap">Tìm</button>
+
+                    {% if search_name %}
+                        <a href="{{ url_for('main.admin_orders', status=current_status) }}" class="btn btn-sm btn-outline-secondary" title="Xóa bộ lọc tên">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </a>
+                    {% endif %}
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="ps-3" style="width: 90px;">Mã đơn</th>
+                        <th>Ngày đặt</th>
+                        <th>Thông tin giao hàng</th>
+                        <th>Tổng tiền</th>
+                        <th>Hình thức</th>
+                        <th>Trạng thái hiện tại</th>
+                        <th class="text-center" style="width: 240px;">Cập nhật trạng thái nhanh</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dh in ds_don_hang %}
+                    <tr>
+                        <td class="ps-3 fw-bold">#{{ dh.MaDH }}</td>
+                        <td class="text-muted small">{{ dh.NgayDat.strftime('%d/%m/%Y %H:%M') if dh.NgayDat else 'Vừa xong' }}</td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ dh.TenNguoiNhan }} - {{ dh.SDTNguoiNhan }}</div>
+                            <div class="text-muted small text-truncate" style="max-width: 250px;">Đ/C: {{ dh.DiaChi }}</div>
+                        </td>
+                        <td class="text-danger fw-bold">{{ "{:,.0f}".format(dh.TongTien) }}đ</td>
+                        <td><span class="badge bg-light text-dark border">{{ dh.ThanhToan }}</span></td>
+                        <td>
+                            {% if dh.TrangThai == 'Chờ xử lý' %}
+                                <span class="badge bg-warning text-dark">Chờ xử lý</span>
+                            {% elif dh.TrangThai == 'Đang giao' %}
+                                <span class="badge bg-info">Đang giao</span>
+                            {% elif dh.TrangThai == 'Đã giao' %}
+                                <span class="badge bg-success">Đã giao</span>
+                            {% else %}
+                                <span class="badge bg-danger">Đã hủy</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form action="/admin/orders/update/{{ dh.MaDH }}" method="POST" class="d-flex gap-2">
+                                <select name="trang_thai" class="form-select form-select-sm fw-semibold">
+                                    <option value="Chờ xử lý" {% if dh.TrangThai == 'Chờ xử lý' %}selected{% endif %}>Chờ xử lý</option>
+                                    <option value="Đang giao" {% if dh.TrangThai == 'Đang giao' %}selected{% endif %}>Đang giao</option>
+                                    <option value="Đã giao" {% if dh.TrangThai == 'Đã giao' %}selected{% endif %}>Đã giao</option>
+                                    <option value="Đã hủy" {% if dh.TrangThai == 'Đã hủy' %}selected{% endif %}>Hủy đơn</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-dark text-nowrap px-2.5">Lưu</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center p-4 text-muted">
+                            <i class="fa-solid fa-box-open fs-3 d-block mb-2"></i>
+                            Không tìm thấy đơn hàng nào phù hợp với bộ lọc hiện tại.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

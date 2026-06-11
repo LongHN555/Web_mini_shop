@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-md-6 card border-0 shadow-sm p-5 bg-white rounded-4">
+            <div class="mb-4">
+                <i class="fa-solid fa-circle-check text-success" style="font-size: 70px;"></i>
+            </div>
+
+            <h2 class="fw-bold text-dark mb-3">ĐẶT HÀNG THÀNH CÔNG!</h2>
+            <p class="text-secondary fs-5">Cảm ơn bạn đã mua sắm tại Long's Store.</p>
+
+            <div class="bg-light p-3 rounded-3 my-4 text-start">
+                <p class="mb-1 text-muted">Mã đơn hàng của bạn: <strong class="text-dark">#{{ order_id }}</strong></p>
+                <p class="mb-1 text-muted">Hình thức: <span class="badge bg-success">Thanh toán khi nhận hàng (COD)</span></p>
+                <p class="mb-0 text-muted">Trạng thái: <span class="text-warning fw-semibold">Chờ xử lý</span></p>
+            </div>
+
+            <p class="text-muted small"><i class="fa-solid fa-spinner fa-spin me-1"></i> Hệ thống sẽ tự động quay lại trang chủ sau <span id="countdown" class="fw-bold text-danger">5</span> giây...</p>
+
+            <div class="d-flex gap-2 justify-content-center mt-3">
+                <a href="/" class="btn btn-primary px-4 rounded-pill fw-bold">Tiếp tục mua sắm</a>
+                <a href="/order-history" class="btn btn-outline-secondary px-4 rounded-pill fw-bold">Xem đơn hàng</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let seconds = 5;
+    const countdownEl = document.getElementById('countdown');
+    const timer = setInterval(() => {
+        seconds--;
+        countdownEl.textContent = seconds;
+        if (seconds <= 0) {
+            clearInterval(timer);
+            window.location.href = '/';
+        }
+    }, 1000);
+</script>
+{% endblock %}

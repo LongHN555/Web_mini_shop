@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center my-5">
+    <div class="col-md-4">
+        <div class="card shadow border-0 rounded-3 p-4">
+            <h3 class="fw-bold text-center mb-4 text-dark">HỆ THỐNG ĐĂNG NHẬP</h3>
+
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Tên tài khoản</label>
+                    <input type="text" name="username" class="form-control py-2" placeholder="Nhập tên tài khoản" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Mật khẩu</label>
+                    <input type="password" name="password" class="form-control py-2" placeholder="Nhập mật khẩu" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold mt-2">ĐĂNG NHẬP</button>
+            </form>
+
+            <div class="text-center mt-3 small">
+                <span>Chưa có tài khoản? </span><a href="/register" class="text-decoration-none">Đăng ký ngay</a>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
