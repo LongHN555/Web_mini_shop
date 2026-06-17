@@ -47,7 +47,7 @@ class DonHang(db.Model):
     MaDH = db.Column(db.Integer, primary_key=True, autoincrement=True)
     MaND = db.Column(db.Integer, db.ForeignKey('NguoiDung.MaND'), nullable=False)
     TongTien = db.Column(db.Float, nullable=False)
-    NgayDat = db.Column(db.DateTime, default=datetime.utcnow)
+    NgayDat = db.Column(db.DateTime, default=db.func.current_timestamp())
     TrangThai = db.Column(db.String(50), default="Chờ xử lý") # Chờ xử lý, Đang giao, Đã giao, Đã hủy
     TenNguoiNhan = db.Column(db.String(100), nullable=False)
     SDTNguoiNhan = db.Column(db.String(15), nullable=False)
@@ -70,4 +70,4 @@ class GiaoDich(db.Model):
     MaDH = db.Column(db.Integer, db.ForeignKey('DonHang.MaDH'), nullable=False, unique=True)
     KetQua = db.Column(db.String(50), nullable=True)
     ThongBao = db.Column(db.String(255), nullable=True)
-    ThoiGian = db.Column(db.DateTime, default=datetime.utcnow)
+    ThoiGian = db.Column(db.DateTime, default=db.func.current_timestamp())
